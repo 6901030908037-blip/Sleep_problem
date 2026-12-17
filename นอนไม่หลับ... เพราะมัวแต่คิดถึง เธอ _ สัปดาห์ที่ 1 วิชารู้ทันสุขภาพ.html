@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>นอนไม่หลับ... เพราะมัวแต่คิดถึง "เธอ" | SleepLog Week 01</title>
+
+  <!-- Google Fonts: IBM Plex Sans Thai & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', '"Noto Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            night: {
+              950: '#060b1c',
+              900: '#0d1736',
+              800: '#17224d',
+            },
+            starlight: '#ffd97d',
+            cream: '#fff4cc',
+            lavender: '#b89cff',
+            skysoft: '#89b4ff',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-top: #060b1c;
+      --bg-mid: #0d1736;
+      --bg-bottom: #17224d;
+      --gold: #ffd97d;
+      --cream: #fff4cc;
+      --lavender: #b89cff;
+      --sky: #89b4ff;
+      --glass-bg: rgba(13, 23, 54, 0.72);
+      --glass-border: rgba(184, 156, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
+      color: #f3f6ff;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+      transition: filter 0.35s ease;
+    }
+
+    /* โหมดปิดไฟนอน (Warm Blue-Light Filter) */
+    body.warm-mode::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 166, 68, 0.16);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 80;
+    }
+    body.warm-mode {
+      filter: sepia(0.22) brightness(0.92) contrast(0.96);
+    }
+
+    /* Canvas ดาวกระพริบพื้นหลัง */
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.42);
+    }
+
+    .glass-nav {
+      background: rgba(6, 11, 28, 0.82);
+      border-bottom: 1px solid rgba(184, 156, 255, 0.18);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* เอฟเฟกต์คลิกแล้วมีประกายดาวกระจาย */
+    .sparkle-star {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(255, 217, 125, 0.95), 0 0 18px rgba(184, 156, 255, 0.8);
+      transform: translate(-50%, -50%);
+      animation: burstStar 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sparkle-ring {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 217, 125, 0.88);
+      box-shadow: 0 0 14px rgba(184, 156, 255, 0.75);
+      transform: translate(-50%, -50%) scale(0.35);
+      animation: burstRing 0.52s ease-out forwards;
+    }
+    @keyframes burstStar {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(130deg);
+      }
+    }
+    @keyframes burstRing {
+      0% {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(0.35);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3.4);
+      }
+    }
+
+    /* แอนิเมชันตัวการ์ตูนผู้หญิง */
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .bubble-1 { animation: floatBubble 3.7s ease-in-out infinite; }
+    .bubble-2 { animation: floatBubble 4.2s ease-in-out infinite 0.55s; }
+    .bubble-3 { animation: floatBubble 3.9s ease-in-out infinite 1.05s; }
+
+    @keyframes eyeBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      94% { transform: scaleY(0.1); }
+    }
+    .eyes-awake {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: eyeBlink 4.2s infinite;
+    }
+
+    @keyframes blanketBreath {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2.5px) scaleY(1.02); }
+    }
+    .blanket-asleep {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: blanketBreath 3.6s ease-in-out infinite;
+    }
+
+    @keyframes zzzFloat {
+      0% { opacity: 0; transform: translate(0, 8px) scale(0.7); }
+      35% { opacity: 1; }
+      100% { opacity: 0; transform: translate(18px, -28px) scale(1.22); }
+    }
+    .zzz-a { animation: zzzFloat 2.4s ease-in-out infinite; }
+    .zzz-b { animation: zzzFloat 2.4s ease-in-out infinite 0.8s; }
+    .zzz-c { animation: zzzFloat 2.4s ease-in-out infinite 1.6s; }
+
+    /* ดาวพุ่งขึ้นฟ้าสำหรับกล่องฝากความคิด */
+    @keyframes flyWish {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      70% { opacity: 0.92; transform: translate(-50%, -220px) scale(0.55); }
+      100% { opacity: 0; transform: translate(-50%, -380px) scale(0.15); }
+    }
+    .wish-flight {
+      position: fixed;
+      left: 50%;
+      top: 62%;
+      z-index: 9999;
+      pointer-events: none;
+      animation: flyWish 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* พิมพ์ / บันทึก PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        filter: none !important;
+      }
+      body.warm-mode::after,
+      #starCanvas,
+      header,
+      #moonFab,
+      #breathModal,
+      #nicknameModal,
+      #toast,
+      .no-print {
+        display: none !important;
+      }
+      .glass-card {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        break-inside: avoid;
+      }
+      h1, h2, h3, strong {
+        color: #0f172a !important;
+      }
+      p, li, td, th, span, div {
+        color: #1e293b !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-violet-300/30 selection:text-white">
+  <!-- พื้นหลังดาวกระพริบ + ดาวตก -->
+  <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+  <!-- แถบนำทางด้านบน (Sticky Glassmorphic Navbar) -->
+  <header class="glass-nav sticky top-0 z-50 no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
+      <!-- แบรนด์ชื่องาน -->
+      <a href="#act1" class="flex items-center gap-2.5 group">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-200/45 bg-violet-400/20 text-starlight text-lg shadow-inner">
+          ✦
+        </span>
+        <div class="leading-tight">
+          <div class="text-sm sm:text-base font-bold text-white group-hover:text-starlight transition">
+            SleepLog // Week 01
+          </div>
+          <div class="text-[11px] text-indigo-200/80">วิชารู้ทันสุขภาพ</div>
+        </div>
+      </a>
+
+      <!-- ลิงก์ข้าม Section -->
+      <nav class="hidden md:flex items-center gap-1 rounded-2xl border border-white/15 bg-night-950/70 p-1 text-xs font-medium text-indigo-100">
+        <a href="#act1" class="rounded-xl px-3 py-1.5 hover:bg-white/10 hover:text-starlight transition">หน้าแรก</a>
+        <a href="#act2" class="rounded-xl px-3 py-1.5 hover:bg-white/10 hover:text-starlight transition">สำรวจปัญหา</a>
+        <a href="#act3" class="rounded-xl px-3 py-1.5 hover:bg-white/10 hover:text-starlight transition">รู้ทันความเสี่ยง</a>
+        <a href="#act4" class="rounded-xl px-3 py-1.5 hover:bg-white/10 hover:text-starlight transition">วิธีหลับลง</a>
+      </nav>
+
+      <!-- ป้ายชื่อเล่น + ปุ่มเครื่องมือ -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="editNicknameNavBtn"
+          class="inline-flex items-center gap-1.5 rounded-full border border-violet-300/40 bg-violet-400/15 px-3 py-1.5 text-xs font-medium text-violet-100 hover:bg-violet-400/25 transition"
+          title="แตะเพื่อเปลี่ยนชื่อเล่นส่วนตัว"
+        >
+          <span class="nickname-display">@คนนอนดึก</span>
+          <svg class="h-3.5 w-3.5 text-starlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="warmModeBtn"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/35 bg-amber-300/15 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-cream hover:bg-amber-300/25 transition active:scale-95"
+          aria-pressed="false"
+          title="เปิดโหมดกรองแสงสีฟ้าโทนอุ่น เพื่อช่วยถนอมสายตาก่อนนอน (หลักสุขอนามัยการนอน)"
+        >
+          <span id="warmIcon">🌙</span>
+          <span class="hidden sm:inline" id="warmLabel">โหมดปิดไฟนอน</span>
+        </button>
+
+        <button
+          type="button"
+          id="printBtn"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/35 bg-sky-300/15 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-sky-100 hover:bg-sky-300/25 transition active:scale-95"
+          title="พิมพ์หรือบันทึกหน้านี้เป็นไฟล์ PDF"
+        >
+          <span>📄</span>
+          <span class="hidden sm:inline">บันทึก PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 space-y-20 sm:space-y-24">
+    <!-- =================================================================
+         ACT 1: HERO SECTION
+    ================================================================== -->
+    <section id="act1" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-violet-300/35 bg-violet-400/15 px-4 py-1.5 text-xs sm:text-sm text-violet-100">
+          <span class="text-starlight">✦</span>
+          <span>สัปดาห์ที่ 1 • ห้องส่งงานชิ้นที่ 1 สำรวจปัญหาสุขภาพของตนเอง (10 คะแนน)</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-indigo-200/80">บันทึกการนอนของ</span>
+          <button
+            type="button"
+            id="editNicknameHeroBtn"
+            class="inline-flex items-center gap-1.5 rounded-full border border-amber-200/40 bg-amber-300/15 px-3 py-1 text-xs font-semibold text-cream hover:bg-amber-300/25 transition"
+          >
+            <span class="nickname-display">@คนนอนดึก</span>
+            <span aria-hidden="true">✎</span>
+          </button>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold leading-snug text-white">
+          นอนไม่หลับ...<br />
+          <span class="bg-gradient-to-r from-starlight via-lavender to-skysoft bg-clip-text text-transparent">
+            เพราะมัวแต่คิดถึง “เธอ”
+          </span>
+        </h1>
+
+        <p class="text-base sm:text-lg leading-relaxed text-indigo-100/95">
+          (ไม่ใช่แฟน... แต่หมายถึงเรื่องอดีต ปัจจุบัน และอนาคตที่วนอยู่ในหัวทุกคืน)
+        </p>
+
+        <!-- 3 การ์ดสถิติส่วนตัว -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-indigo-200/80">เวลาที่ใช้กว่าจะหลับ</div>
+            <div class="text-xl sm:text-2xl font-bold text-starlight mt-1">1+ ชั่วโมง</div>
+            <div class="text-[11px] text-indigo-200/75 mt-1">พลิกไปมาบนเตียงนานกว่าจะหลับลง</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-indigo-200/80">หนักสุดที่เคยเป็น</div>
+            <div class="text-xl sm:text-2xl font-bold text-rose-200 mt-1">2–3 วันติด</div>
+            <div class="text-[11px] text-indigo-200/75 mt-1">ไม่ได้นอนกลางคืน สลับไปหลับกลางวันแทน</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-indigo-200/80">ตัวเร่งสำคัญ</div>
+            <div class="text-lg sm:text-xl font-bold text-skysoft mt-1">ชาเขียว &amp; คาเฟอีน</div>
+            <div class="text-[11px] text-indigo-200/75 mt-1">ช่วงที่ดื่มจะยิ่งหลับยากขึ้นกว่าเดิมชัดเจน</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1 no-print">
+          <a href="#act2" class="rounded-xl bg-gradient-to-r from-lavender to-skysoft px-5 py-3 text-sm font-semibold text-night-950 shadow-lg hover:brightness-105 transition">
+            ไปชำแหละสาเหตุกัน ↓
+          </a>
+          <button
+            type="button"
+            id="heroBreathBtn"
+            class="rounded-xl border border-amber-200/40 bg-amber-300/15 px-5 py-3 text-sm font-medium text-cream hover:bg-amber-300/25 transition"
+          >
+            🌙 ฝึกหายใจ 4-7-8
+          </button>
+        </div>
+      </div>
+
+      <!-- ตัวการ์ตูนผู้หญิงทรงผมยาว (Inline SVG) -->
+      <div class="lg:col-span-6">
+        <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-indigo-100/90 flex items-center gap-2">
+              <span class="inline-block h-2 w-2 rounded-full bg-starlight animate-pulse"></span>
+              ภาพจำลองอาการนอนของฉัน
+            </span>
+            <span id="heroStateBadge" class="rounded-full border border-rose-300/40 bg-rose-400/20 px-3 py-1 text-xs font-semibold text-rose-100">
+              ตาสว่าง 100%
+            </span>
+          </div>
+
+          <div id="heroSvgBox" class="w-full aspect-[4/3] rounded-2xl bg-[#070d22]/90 border border-white/10 overflow-hidden"></div>
+
+          <!-- ปุ่มควบคุม 3 สถานะ -->
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1 no-print">
+            <button type="button" data-sleep-btn="awake" class="sleep-state-btn rounded-full px-4 py-1.5 text-xs font-medium transition">
+              👀 ตาสว่าง
+            </button>
+            <button type="button" data-sleep-btn="drowsy" class="sleep-state-btn rounded-full px-4 py-1.5 text-xs font-medium transition">
+              😪 เริ่มง่วง
+            </button>
+            <button type="button" data-sleep-btn="asleep" class="sleep-state-btn rounded-full px-4 py-1.5 text-xs font-medium transition">
+              😴 หลับปุ๋ย
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 2: ชำแหละ "เธอ" (สำรวจปัญหาและสาเหตุของฉัน)
+    ================================================================== -->
+    <section id="act2" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-widest text-starlight">องก์ที่ 2 • สำรวจปัญหาและสาเหตุ</div>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white">ชำแหละ “เธอ” ที่อยู่ในหัวทุกคืน</h2>
+        <p class="text-sm sm:text-base leading-relaxed text-indigo-100/85">
+          แยกสาเหตุที่ทำให้ฉันหลับยากจริง ๆ จากประสบการณ์ตรงของตัวเอง จะได้รู้ว่าต้องเริ่มแก้ตรงจุดไหนค่ะ
+        </p>
+      </div>
+
+      <!-- Doughnut Chart + 4 Insight Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-white">สัดส่วนปัจจัยที่ทำให้หลับยาก</h3>
+            <p class="text-xs text-indigo-200/80 mb-4">ประเมินจากพฤติกรรมจริงของฉันช่วงที่ผ่านมา</p>
+          </div>
+          <div class="relative mx-auto w-full max-w-[260px] aspect-square my-auto">
+            <canvas id="causeChart" aria-label="กราฟสัดส่วนสาเหตุการนอนหลับยาก"></canvas>
+          </div>
+          <ul id="causeLegend" class="mt-5 space-y-2 text-xs sm:text-sm text-indigo-100"></ul>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5 space-y-2 border-t-4 border-t-rose-300">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🌀</span>
+              <span class="rounded-full bg-rose-300/20 px-2.5 py-0.5 text-xs font-semibold text-rose-200">40%</span>
+            </div>
+            <h3 class="text-base font-semibold text-rose-200">สมองคิดวนไม่หยุด</h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-indigo-100/90">
+              พอหัวถึงหมอนสมองก็เปิดแท็บคิดไม่หยุด ทั้งเรื่องอดีตที่พลาดไป เรื่องปัจจุบันที่ยังค้างคา และอนาคตที่ยังมาไม่ถึง
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-2 border-t-4 border-t-amber-200">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">📱</span>
+              <span class="rounded-full bg-amber-200/20 px-2.5 py-0.5 text-xs font-semibold text-starlight">25%</span>
+            </div>
+            <h3 class="text-base font-semibold text-starlight">ไถมือถือฆ่าเวลา</h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-indigo-100/90">
+              หยิบมือถือมาเล่นฆ่าเวลาระหว่างรอหลับ แต่กลายเป็นคิดไม่ตกแถมแสงจอทำให้ตาสว่างกว่าเดิมอีกค่ะ
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-2 border-t-4 border-t-sky-300">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🍵</span>
+              <span class="rounded-full bg-sky-300/20 px-2.5 py-0.5 text-xs font-semibold text-skysoft">20%</span>
+            </div>
+            <h3 class="text-base font-semibold text-skysoft">ชาเขียวและคาเฟอีน</h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-indigo-100/90">
+              ช่วงไหนที่ดื่มชาเขียวหรือเครื่องดื่มมีคาเฟอีน โดยเฉพาะช่วงบ่าย-เย็น จะรู้สึกเลยว่าหลับยากขึ้นกว่าปกติชัดเจน
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-2 border-t-4 border-t-violet-300">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🔁</span>
+              <span class="rounded-full bg-violet-300/20 px-2.5 py-0.5 text-xs font-semibold text-lavender">15%</span>
+            </div>
+            <h3 class="text-base font-semibold text-lavender">นาฬิกาชีวภาพรวน</h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-indigo-100/90">
+              พอกลางคืนนอนไม่หลับ ร่างกายเลยไปชดเชยหลับตอนกลางวันแทน เคยสลับแบบนี้ติดกันถึง 2–3 วันเลยค่ะ
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- เปรียบเทียบไทม์ไลน์ 24 ชั่วโมง -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div>
+          <h3 class="text-lg sm:text-xl font-semibold text-white">เปรียบเทียบไทม์ไลน์ 24 ชั่วโมง</h3>
+          <p class="text-xs sm:text-sm text-indigo-200/80">เทียบให้เห็นภาพชัด ๆ ระหว่าง “คืนที่พัง (นอนกลับด้าน)” กับ “คืนที่อยากได้ (หลับเป็นเวลา)”</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- คืนที่พัง -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-rose-200">คืนที่พัง (นอนกลับด้าน)</span>
+              <span class="text-indigo-200/80">คิดวน + ชาเขียว + มือถือ → หลับกลางวัน</span>
+            </div>
+            <div class="flex justify-between text-[10px] sm:text-[11px] text-indigo-200/70">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+            </div>
+            <div class="flex h-7 w-full overflow-hidden rounded-full border border-white/15 bg-night-950 text-[10px] font-semibold text-night-950">
+              <div class="flex items-center justify-center bg-rose-300" style="width: 25%" title="00:00-06:00 คิดวน/ตาสว่าง">คิดวน</div>
+              <div class="flex items-center justify-center bg-violet-300" style="width: 25%" title="06:00-12:00 สลับหลับกลางวัน">หลับกลางวัน</div>
+              <div class="flex items-center justify-center bg-emerald-300/80" style="width: 17%" title="12:00-16:00 ตื่นแบบมึน ๆ">เพลีย</div>
+              <div class="flex items-center justify-center bg-amber-200" style="width: 16.5%" title="16:00-20:00 ชาเขียว/คาเฟอีน">ชาเขียว</div>
+              <div class="flex items-center justify-center bg-rose-300" style="width: 16.5%" title="20:00-24:00 ไถมือถือ/คิดไม่ตก">ไถจอ</div>
+            </div>
+          </div>
+
+          <!-- คืนที่อยากได้ -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-emerald-200">คืนที่อยากได้ (หลับเป็นเวลา)</span>
+              <span class="text-indigo-200/80">หลับลึกต่อเนื่อง ~7.5 ชั่วโมง</span>
+            </div>
+            <div class="flex justify-between text-[10px] sm:text-[11px] text-indigo-200/70">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+            </div>
+            <div class="flex h-7 w-full overflow-hidden rounded-full border border-white/15 bg-night-950 text-[10px] font-semibold text-night-950">
+              <div class="flex items-center justify-center bg-sky-300" style="width: 27%" title="00:00-06:30 หลับลึก">หลับลึก</div>
+              <div class="flex items-center justify-center bg-emerald-300" style="width: 58%" title="06:30-20:30 ตื่นสดชื่น มีสมาธิ">ตื่นสดชื่น / เรียนเต็มที่</div>
+              <div class="flex items-center justify-center bg-amber-200/90" style="width: 10.5%" title="20:30-23:00 พักสายตา/Brain Dump">เคลียร์หัว</div>
+              <div class="flex items-center justify-center bg-sky-300" style="width: 4.5%" title="23:00-24:00 เข้านอน">นอน</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1 text-[11px] text-indigo-200/85">
+          <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-rose-300"></i>คิดวน/ตาสว่าง</span>
+          <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-amber-200"></i>ชาเขียว/มือถือ/เตรียมนอน</span>
+          <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-violet-300"></i>ชดเชยหลับกลางวัน</span>
+          <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-sky-300"></i>หลับลึกกลางคืน</span>
+          <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-emerald-300"></i>ตื่นสดชื่น</span>
+        </div>
+      </div>
+
+      <!-- สำรวจอาการจริงแบบโต้ตอบได้ (Self-Check) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-semibold text-white">สำรวจอาการจริงของฉัน (Self-Check)</h3>
+            <p class="text-xs sm:text-sm text-indigo-200/80">กดติ๊กหรือปรับความถี่ดูได้ว่าคะแนนความเสี่ยงจะเปลี่ยนไปอย่างไรค่ะ</p>
+          </div>
+          <button
+            type="button"
+            id="resetSelfCheckBtn"
+            class="no-print rounded-xl border border-violet-300/35 bg-violet-400/15 px-3.5 py-2 text-xs font-medium text-violet-100 hover:bg-violet-400/25 transition"
+          >
+            ↺ รีเซ็ตเป็นอาการจริงของฉัน
+          </button>
+        </div>
+
+        <div id="selfCheckList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Risk Gauge -->
+        <div class="rounded-2xl border border-white/10 bg-night-950/70 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="text-xs text-indigo-200/80">สรุปผลการสำรวจเบื้องต้น</div>
+              <div id="riskMessage" class="text-base sm:text-lg font-semibold mt-0.5"></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[11px] text-indigo-200/75">คะแนนอาการ</div>
+                <div id="riskScoreText" class="text-2xl font-bold text-white">12 / 12</div>
+              </div>
+              <span id="riskBadge" class="rounded-xl px-3.5 py-2 text-xs font-semibold"></span>
+            </div>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div id="riskBar" class="h-full bg-gradient-to-r from-emerald-300 via-amber-200 to-rose-300 transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 3: รู้ทันความเสี่ยง (Health Literacy)
+    ================================================================== -->
+    <section id="act3" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-widest text-starlight">องก์ที่ 3 • Health Literacy</div>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white">รู้ทันความเสี่ยงเรื่องการนอน</h2>
+        <p class="text-sm sm:text-base leading-relaxed text-indigo-100/85">
+          เข้าใจให้ถูกว่าการนอนหลับยากแบบไหนถือเป็นปัญหาสุขภาพ และเมื่อไหร่ควรขอความช่วยเหลือจากผู้เชี่ยวชาญค่ะ
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- การ์ด 1 -->
+        <div class="glass-card rounded-3xl p-6 space-y-3 border-t-4 border-t-amber-200">
+          <div class="text-2xl">🧐</div>
+          <h3 class="text-lg font-semibold text-starlight">แบบไหนถึงเรียกว่าเป็นปัญหาสุขภาพ?</h3>
+          <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-indigo-100/90 list-disc pl-5">
+            <li>เข้านอนแล้วหลับยากเกิน <strong>30 นาทีเป็นประจำ</strong></li>
+            <li>กระทบช่วงกลางวัน เช่น อ่อนเพลีย เบลอ สมาธิสั้น</li>
+            <li>หากเป็นต่อเนื่องเกิน <strong>3 เดือน</strong> จะเข้าข่าย <strong>ภาวะนอนไม่หลับเรื้อรัง (Insomnia)</strong></li>
+          </ul>
+        </div>
+
+        <!-- การ์ด 2 -->
+        <div class="glass-card rounded-3xl p-6 space-y-3 border-t-4 border-t-rose-300">
+          <div class="text-2xl">⚡</div>
+          <h3 class="text-lg font-semibold text-rose-200">ผลกระทบถ้าปล่อยสะสม</h3>
+          <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-indigo-100/90 list-disc pl-5">
+            <li>สมาธิการเรียนลดลง ความจำไม่ดี และภูมิคุ้มกันตก</li>
+            <li>อารมณ์แปรปรวน หงุดหงิดง่าย เสี่ยงเครียดหรือซึมเศร้า</li>
+            <li>เพิ่มความเสี่ยงโรคเรื้อรังระยะยาว เช่น โรคหัวใจและเมตาบอลิซึม</li>
+          </ul>
+        </div>
+
+        <!-- การ์ด 3 -->
+        <div class="glass-card rounded-3xl p-6 space-y-3 border-t-4 border-t-sky-300">
+          <div class="text-2xl">🩺</div>
+          <h3 class="text-lg font-semibold text-skysoft">รู้ทันเรื่องยา &amp; เมื่อไหร่ควรพบแพทย์</h3>
+          <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-indigo-100/90 list-disc pl-5">
+            <li><strong class="text-rose-200">ห้ามซื้อยานอนหลับมากินเอง</strong> โดยไม่ปรึกษาแพทย์หรือเภสัชกร</li>
+            <li>ควรพบแพทย์เมื่อปรับพฤติกรรมแล้วยังไม่ดีขึ้น หรือเป็นเรื้อรังหลายเดือน</li>
+            <li>มีอาการร่วม เช่น นอนกรนดังผิดปกติ หรือสะดุ้งตื่นกลางดึกบ่อย ๆ</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ACT 4: วิธีบอกลา "เธอ" ให้หลับลง
+    ================================================================== -->
+    <section id="act4" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-widest text-starlight">องก์ที่ 4 • ทางออก &amp; แผนปรับตัว</div>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white">วิธีบอกลา “เธอ” ให้หลับลง</h2>
+        <p class="text-sm sm:text-base leading-relaxed text-indigo-100/85">
+          ลองติ๊กทั้ง 4 ข้อดูนะคะ ฟองความคิดรอบหัวจะค่อย ๆ หายไป และตัวการ์ตูนจะค่อย ๆ หลับตาพริ้มลงไปพร้อมกันเลย
+        </p>
+      </div>
+
+      <!-- Mini Character Preview + 4 Checklist Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 lg:sticky lg:top-24 glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-semibold text-white">ความคืบหน้าการหลับ</h3>
+              <p id="sleepProgressLabel" class="text-xs text-indigo-200/85">สำเร็จ 0 / 4 ข้อ • ตาสว่าง</p>
+            </div>
+            <button
+              type="button"
+              id="toggleAllSolutionsBtn"
+              class="no-print rounded-xl border border-amber-200/40 bg-amber-300/15 px-3 py-1.5 text-xs font-medium text-cream hover:bg-amber-300/25 transition"
+            >
+              สลับหลับ/ตื่น
+            </button>
+          </div>
+
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-night-950 border border-white/10">
+            <div id="sleepProgressBar" class="h-full w-0 bg-gradient-to-r from-lavender via-skysoft to-starlight transition-all duration-500"></div>
+          </div>
+
+          <div id="miniSvgBox" class="w-full aspect-[4/3] rounded-2xl bg-[#070d22]/90 border border-white/10 overflow-hidden"></div>
+
+          <div id="asleepBanner" class="hidden rounded-2xl border border-emerald-300/40 bg-emerald-400/15 p-3.5 text-center">
+            <div class="text-base font-semibold text-emerald-200">หลับปุ๋ยแล้ว ฝันดีนะคะคืนนี้ ✦</div>
+            <div class="text-xs text-indigo-100/90 mt-0.5">ความคิดที่เคยวนอยู่ในหัววางลงได้หมดแล้วค่ะ</div>
+          </div>
+        </div>
+
+        <div id="solutionChecklist" class="lg:col-span-7 space-y-3"></div>
+      </div>
+
+      <!-- กล่อง "ฝากความคิดไว้กับดาว" -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-semibold text-white">กล่อง “ฝากความคิดไว้กับดาว” ✦</h3>
+            <p class="text-xs sm:text-sm text-indigo-200/80">พิมพ์เรื่องที่ยังวนอยู่ในหัว แล้วกดส่งขึ้นไปเป็นดาวดวงใหม่บนท้องฟ้าเลยค่ะ</p>
+          </div>
+          <span class="rounded-full border border-amber-200/40 bg-amber-300/15 px-3.5 py-1 text-xs font-semibold text-cream">
+            ปล่อยแล้ว <span id="wishCount">0</span> ดวง
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 no-print">
+          <button type="button" class="wish-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-indigo-100 hover:border-amber-200/45 hover:text-cream transition" data-wish="เรื่องอดีต">เรื่องอดีต</button>
+          <button type="button" class="wish-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-indigo-100 hover:border-amber-200/45 hover:text-cream transition" data-wish="งานพรุ่งนี้">งานพรุ่งนี้</button>
+          <button type="button" class="wish-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-indigo-100 hover:border-amber-200/45 hover:text-cream transition" data-wish="เรื่องอนาคต">เรื่องอนาคต</button>
+          <button type="button" class="wish-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-indigo-100 hover:border-amber-200/45 hover:text-cream transition" data-wish="คิดวนไม่หยุด">คิดวนไม่หยุด</button>
+        </div>
+
+        <form id="wishForm" class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="wishInput"
+            type="text"
+            maxlength="80"
+            placeholder="พิมพ์เรื่องที่อยากปล่อยวางก่อนนอน..."
+            class="flex-1 rounded-xl border border-white/15 bg-night-950/75 px-4 py-3 text-sm text-white placeholder:text-indigo-200/45 focus:border-starlight focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="shrink-0 rounded-xl bg-gradient-to-r from-starlight to-lavender px-6 py-3 text-sm font-semibold text-night-950 shadow-lg hover:brightness-105 transition active:scale-95"
+          >
+            ปล่อยขึ้นฟ้า ✦
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div id="wishTags" class="flex flex-wrap gap-2 text-xs"></div>
+          <button type="button" id="clearWishesBtn" class="no-print text-xs text-rose-200/85 hover:text-rose-200 transition">
+            ล้างรายการดาว
+          </button>
+        </div>
+      </div>
+
+      <!-- ตารางบันทึกการนอน 7 วัน (Next Sprint Sleep Diary) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-skysoft">NEXT SPRINT • SLEEP DIARY</div>
+            <h3 class="text-xl font-semibold text-white">ตารางบันทึกการนอน 7 วัน (เก็บข้อมูลสัปดาห์ถัดไป)</h3>
+            <p class="text-xs text-indigo-200/80">ลองกรอกเวลาจริงเพื่อดูความเปลี่ยนแปลงก่อน-หลังปรับพฤติกรรม ข้อมูลเก็บไว้ในเครื่องของคุณค่ะ</p>
+          </div>
+          <button
+            type="button"
+            id="clearDiaryBtn"
+            class="no-print rounded-xl border border-rose-300/35 bg-rose-400/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-400/20 transition"
+          >
+            ล้างตาราง
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-white/15 text-indigo-200">
+                <th class="py-2.5 pr-3 font-semibold">วัน</th>
+                <th class="py-2.5 px-2 font-semibold">เวลาเข้านอน</th>
+                <th class="py-2.5 px-2 font-semibold">หลับได้ในกี่นาที</th>
+                <th class="py-2.5 px-2 font-semibold">ดื่มชาเขียว/คาเฟอีน</th>
+                <th class="py-2.5 pl-2 font-semibold">ความสดชื่น (1–10)</th>
+              </tr>
+            </thead>
+            <tbody id="diaryBody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/10 py-6 text-center text-xs text-indigo-200/80">
+    สัปดาห์ที่ 1 • วิชารู้ทันสุขภาพ • <span class="nickname-display font-medium text-starlight">@คนนอนดึก</span>
+  </footer>
+
+  <!-- ปุ่มพระจันทร์ลอยมุมขวาล่าง (Moon Breathing 4-7-8) -->
+  <button
+    type="button"
+    id="moonFab"
+    class="no-print fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-cream via-starlight to-lavender text-2xl shadow-[0_0_28px_rgba(255,217,125,0.55)] hover:scale-105 active:scale-95 transition"
+    title="เปิดพระจันทร์ฝึกหายใจ 4-7-8"
+    aria-label="เปิดพระจันทร์ฝึกหายใจ 4-7-8"
+  >
+    🌙
+  </button>
+
+  <!-- Modal: พระจันทร์หายใจ 4-7-8 -->
+  <div id="breathModal" class="no-print hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+    <div class="glass-card relative w-full max-w-md rounded-3xl p-6 text-center space-y-5">
+      <button
+        type="button"
+        id="closeBreathModalBtn"
+        class="absolute right-4 top-4 rounded-full border border-white/15 bg-white/5 h-8 w-8 text-sm text-indigo-100 hover:bg-white/15 transition"
+        aria-label="ปิดหน้าต่าง"
+      >
+        ✕
+      </button>
+
+      <div>
+        <h3 class="text-xl font-bold text-white">พระจันทร์หายใจ 4-7-8</h3>
+        <p class="text-xs text-indigo-200/80 mt-0.5">หายใจเข้า 4 วิ • กลั้นไว้ 7 วิ • ผ่อนออกช้า ๆ 8 วิ</p>
+      </div>
+
+      <div class="relative mx-auto flex h-48 w-48 items-center justify-center">
+        <div class="absolute inset-0 rounded-full border border-lavender/25"></div>
+        <div
+          id="breathMoonCircle"
+          class="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-cream via-starlight to-lavender text-night-950 text-2xl font-bold shadow-[0_0_32px_rgba(255,217,125,0.5)]"
+        >
+          พร้อม
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div id="breathPhaseText" class="text-base font-semibold text-starlight">กดปุ่มเริ่มเพื่อฝึกหายใจ</div>
+        <div id="breathSubText" class="text-xs text-indigo-200/80">ทำครบรอบ: <strong id="breathCycleCount" class="text-white">0</strong> รอบ</div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5">
+        <button
+          type="button"
+          id="breathStartPauseBtn"
+          class="rounded-xl bg-gradient-to-r from-starlight to-lavender px-5 py-2.5 text-sm font-semibold text-night-950 hover:brightness-105 transition"
+        >
+          เริ่มฝึกหายใจ
+        </button>
+        <button
+          type="button"
+          id="breathResetBtn"
+          class="rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-indigo-100 hover:bg-white/10 transition"
+        >
+          รีเซ็ต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: แก้ไขชื่อเล่นส่วนตัวเท่านั้น -->
+  <div id="nicknameModal" class="no-print hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+    <div class="glass-card relative w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <button
+        type="button"
+        id="closeNicknameModalBtn"
+        class="absolute right-4 top-4 rounded-full border border-white/15 bg-white/5 h-8 w-8 text-sm text-indigo-100 hover:bg-white/15 transition"
+        aria-label="ปิดหน้าต่าง"
+      >
+        ✕
+      </button>
+
+      <div>
+        <h3 class="text-lg font-bold text-white">แก้ไขชื่อเล่น / ชื่อผู้ใช้</h3>
+        <p class="text-xs text-indigo-200/80 mt-0.5">จะแสดงบนแถบด้านบน หน้าแรก และท้ายเว็บนะคะ</p>
+      </div>
+
+      <form id="nicknameForm" class="space-y-3">
+        <input
+          id="nicknameInput"
+          type="text"
+          maxlength="24"
+          placeholder="@คนนอนดึก"
+          class="w-full rounded-xl border border-white/15 bg-night-950/80 px-4 py-2.5 text-sm text-white placeholder:text-indigo-200/40 focus:border-starlight focus:outline-none"
+        />
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            id="cancelNicknameBtn"
+            class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-indigo-100 hover:bg-white/10 transition"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="submit"
+            class="rounded-xl bg-gradient-to-r from-starlight to-lavender px-4 py-2 text-xs font-semibold text-night-950 hover:brightness-105 transition"
+          >
+            บันทึกชื่อเล่น
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือนน่ารัก ๆ -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-24 left-1/2 z-[120] -translate-x-1/2 translate-y-4 rounded-full border border-amber-200/50 bg-night-950/95 px-5 py-2.5 text-sm text-cream opacity-0 shadow-2xl transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    /* =====================================================================
+       ข้อมูลส่วนตัวหลัก (แก้ชื่อเล่นหรือข้อความตรงนี้ได้เลยค่ะ)
+    ===================================================================== */
+    const MY_DATA = {
+      nickname: '@คนนอนดึก',
+      causes: [
+        { label: 'สมองคิดวน (อดีต/ปัจจุบัน/อนาคต)', value: 40, color: '#fda4af' },
+        { label: 'ไถมือถือฆ่าเวลา (แสงจอ + คิดไม่ตก)', value: 25, color: '#ffd97d' },
+        { label: 'ชาเขียวและคาเฟอีน', value: 20, color: '#89b4ff' },
+        { label: 'นอนกลางวัน / นาฬิกาชีวภาพรวน', value: 15, color: '#b89cff' },
+      ],
+      symptoms: [
+        { id: 's1', text: 'นอนพลิกตัวเกิน 30–60 นาทีกว่าจะหลับ', defaultFreq: 2 },
+        { id: 's2', text: 'คิดวนเรื่องอดีต ปัจจุบัน และอนาคตตอนล้มตัวนอน', defaultFreq: 2 },
+        { id: 's3', text: 'เล่นโทรศัพท์รอหลับ แต่กลับตาสว่างกว่าเดิม', defaultFreq: 2 },
+        { id: 's4', text: 'ดื่มชาเขียว/คาเฟอีนแล้วหลับยากขึ้นชัดเจน', defaultFreq: 2 },
+        { id: 's5', text: 'เคยโต้รุ่งแล้วสลับไปหลับกลางวัน 2–3 วันติด', defaultFreq: 2 },
+        { id: 's6', text: 'รู้สึกเพลียและไม่สดชื่นระหว่างวัน', defaultFreq: 2 },
+      ],
+      solutions: [
+        {
+          id: 'sol1',
+          title: 'Brain Dump (เทความคิดลงกระดาษ)',
+          desc: 'จดเรื่องอดีต ปัจจุบัน อนาคต วางไว้นอกเตียงก่อนนอน',
+        },
+        {
+          id: 'sol2',
+          title: 'เส้นตายชาเขียว',
+          desc: 'งดชาเขียวและเครื่องดื่มคาเฟอีนช่วงบ่ายถึงเย็น',
+        },
+        {
+          id: 'sol3',
+          title: 'วางมือถือไกลมือ',
+          desc: 'เลิกใช้มือถือฆ่าเวลารอหลับ ถ้านอนไม่หลับจริง ๆ ให้ลุกพักสายตาใต้แสงสลัวแทน',
+        },
+        {
+          id: 'sol4',
+          title: 'ดึงตารางนอนกลับ',
+          desc: 'ค่อย ๆ ปรับตื่นเวลาเดิม ไม่ยอมให้สลับไปนอนกลางวันติดต่อกัน 2–3 วัน',
+        },
+      ],
+    };
+
+    const KEYS = {
+      nickname: 'my_sleeplog_nickname',
+      warmMode: 'my_sleeplog_warm',
+      wishes: 'my_sleeplog_wishes',
+      diary: 'my_sleeplog_diary',
+    };
+
+    /* =====================================================================
+       TOAST
+    ===================================================================== */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2300);
+    }
+
+    /* =====================================================================
+       NICKNAME BADGE + EDIT MODAL
+    ===================================================================== */
+    let currentNickname = MY_DATA.nickname;
+    try {
+      const saved = localStorage.getItem(KEYS.nickname);
+      if (saved && saved.trim()) currentNickname = saved.trim();
+    } catch (e) {}
+
+    function renderNickname() {
+      document.querySelectorAll('.nickname-display').forEach((el) => {
+        el.textContent = currentNickname;
+      });
+    }
+
+    const nickModal = document.getElementById('nicknameModal');
+    const nickInput = document.getElementById('nicknameInput');
+
+    function openNicknameModal() {
+      nickInput.value = currentNickname;
+      nickModal.classList.remove('hidden');
+      setTimeout(() => nickInput.focus(), 50);
+    }
+    function closeNicknameModal() {
+      nickModal.classList.add('hidden');
+    }
+
+    document.getElementById('editNicknameNavBtn').addEventListener('click', openNicknameModal);
+    document.getElementById('editNicknameHeroBtn').addEventListener('click', openNicknameModal);
+    document.getElementById('closeNicknameModalBtn').addEventListener('click', closeNicknameModal);
+    document.getElementById('cancelNicknameBtn').addEventListener('click', closeNicknameModal);
+    nickModal.addEventListener('click', (e) => {
+      if (e.target === nickModal) closeNicknameModal();
+    });
+
+    document.getElementById('nicknameForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = nickInput.value.trim();
+      currentNickname = val || MY_DATA.nickname;
+      try { localStorage.setItem(KEYS.nickname, currentNickname); } catch (err) {}
+      renderNickname();
+      closeNicknameModal();
+      showToast(`เปลี่ยนชื่อเล่นเป็น ${currentNickname} เรียบร้อยค่ะ ✦`);
+    });
+
+    /* =====================================================================
+       STARFIELD CANVAS + SHOOTING STARS
+    ===================================================================== */
+    const starCanvas = document.getElementById('starCanvas');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+    let shootingStars = [];
+
+    function resizeStarCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      starCanvas.width = window.innerWidth * dpr;
+      starCanvas.height = window.innerHeight * dpr;
+      starCanvas.style.width = `${window.innerWidth}px`;
+      starCanvas.style.height = `${window.innerHeight}px`;
+      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 9500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.8 + 0.4,
+        alpha: Math.random() * 0.65 + 0.25,
+        speed: Math.random() * 0.02 + 0.008,
+        phase: Math.random() * Math.PI * 2,
+        isWish: false,
+      }));
+    }
+
+    function addWishStar() {
+      stars.push({
+        x: window.innerWidth * (0.15 + Math.random() * 0.7),
+        y: window.innerHeight * (0.08 + Math.random() * 0.34),
+        r: 3.3,
+        alpha: 1,
+        speed: 0.04,
+        phase: 0,
+        isWish: true,
+      });
+    }
+
+    function animateStars(t) {
+      starCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const s of stars) {
+        const twinkle = 0.52 + 0.48 * Math.sin(t * s.speed * 0.08 + s.phase);
+        const a = Math.max(0.15, Math.min(1, s.alpha * twinkle));
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        if (s.isWish) {
+          starCtx.fillStyle = `rgba(255, 217, 125, ${a})`;
+          starCtx.shadowBlur = 12;
+          starCtx.shadowColor = '#ffd97d';
+        } else {
+          starCtx.fillStyle = `rgba(235, 240, 255, ${a})`;
+          starCtx.shadowBlur = 0;
+        }
+        starCtx.fill();
+      }
+      starCtx.shadowBlur = 0;
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const sh = shootingStars[i];
+        const grad = starCtx.createLinearGradient(sh.x, sh.y, sh.x - sh.len, sh.y - sh.len * 0.42);
+        grad.addColorStop(0, `rgba(255, 217, 125, ${sh.life})`);
+        grad.addColorStop(1, 'rgba(184, 156, 255, 0)');
+        starCtx.strokeStyle = grad;
+        starCtx.lineWidth = 2;
+        starCtx.beginPath();
+        starCtx.moveTo(sh.x, sh.y);
+        starCtx.lineTo(sh.x - sh.len, sh.y - sh.len * 0.42);
+        starCtx.stroke();
+
+        sh.x += sh.vx;
+        sh.y += sh.vy;
+        sh.life -= 0.018;
+        if (sh.life <= 0) shootingStars.splice(i, 1);
+      }
+      requestAnimationFrame(animateStars);
+    }
+
+    setInterval(() => {
+      if (Math.random() > 0.35) {
+        shootingStars.push({
+          x: Math.random() * window.innerWidth * 0.8,
+          y: Math.random() * window.innerHeight * 0.35,
+          vx: 7 + Math.random() * 5,
+          vy: 3 + Math.random() * 2,
+          len: 75 + Math.random() * 60,
+          life: 1,
+        });
+      }
+    }, 3600);
+
+    window.addEventListener('resize', resizeStarCanvas);
+
+    /* =====================================================================
+       CLICK STARBURST SPARKLE EFFECT
+    ===================================================================== */
+    function sparkleAt(x, y, count = 8) {
+      const ring = document.createElement('div');
+      ring.className = 'sparkle-ring';
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 540);
+
+      const colors = ['#ffd97d', '#b89cff', '#fff4cc', '#89b4ff'];
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.className = 'sparkle-star';
+        star.textContent = i % 2 === 0 ? '✦' : '✧';
+        star.style.color = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+        const dist = 24 + Math.random() * 34;
+        star.style.left = `${x}px`;
+        star.style.top = `${y}px`;
+        star.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        star.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 740);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, h1, h2, h3, label, input[type="checkbox"], .glass-card')) {
+        sparkleAt(e.clientX, e.clientY);
+      }
+    });
+
+    /* =====================================================================
+       INLINE SVG FEMALE CHARACTER (ทรงผมยาว + กิ๊บดาว + ผ้าห่มม่วงลาเวนเดอร์)
+    ===================================================================== */
+    let sleepState = 'awake'; // 'awake' | 'drowsy' | 'asleep'
+    let checkedSolutions = new Set();
+
+    function createFemaleCharacterSVG(uid, state, hiddenBubbles) {
+      let eyesMarkup = '';
+      let mouthMarkup = '';
+      let zzzMarkup = '';
+      let bagOpacity = '0.45';
+
+      if (state === 'awake') {
+        eyesMarkup = `
+          <g class="eyes-awake">
+            <path d="M173 168 L169 164 M176 167 L174 163" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M227 168 L231 164 M224 167 L226 163" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="182" cy="173" r="7" fill="#1e1b4b" />
+            <circle cx="184.5" cy="170.5" r="2.6" fill="#ffffff" />
+            <circle cx="180" cy="175" r="1.2" fill="#ffd97d" />
+            <circle cx="218" cy="173" r="7" fill="#1e1b4b" />
+            <circle cx="220.5" cy="170.5" r="2.6" fill="#ffffff" />
+            <circle cx="216" cy="175" r="1.2" fill="#ffd97d" />
+          </g>`;
+        mouthMarkup = `<path d="M194 195 Q200 192 206 195" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round" />`;
+      } else if (state === 'drowsy') {
+        bagOpacity = '0.22';
+        eyesMarkup = `
+          <g>
+            <path d="M173 170 L170 168 M227 170 L230 168" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M174 174 Q182 180 190 174" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="2" />
+            <path d="M210 174 Q218 180 226 174" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="2" />
+            <path d="M174 173 Q182 176 190 173" fill="none" stroke="#f9ccb0" stroke-width="3" />
+            <path d="M210 173 Q218 176 226 173" fill="none" stroke="#f9ccb0" stroke-width="3" />
+          </g>`;
+        mouthMarkup = `<ellipse cx="200" cy="196" rx="3" ry="2" fill="#f9a8d4" opacity="0.7" />`;
+      } else {
+        bagOpacity = '0';
+        eyesMarkup = `
+          <g>
+            <path d="M174 175 Q182 169 190 175" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M210 175 Q218 169 226 175" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M173 175 L169 173 M227 175 L231 173" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round" />
+          </g>`;
+        mouthMarkup = `<path d="M192 195 Q200 202 208 195" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round" />`;
+        zzzMarkup = `
+          <g>
+            <text class="zzz-a" x="244" y="138" fill="#ffd97d" font-size="18" font-weight="700">Z</text>
+            <text class="zzz-b" x="264" y="114" fill="#b89cff" font-size="22" font-weight="700">z</text>
+            <text class="zzz-c" x="284" y="90" fill="#89b4ff" font-size="25" font-weight="700">z</text>
+          </g>`;
+      }
+
+      // ฟองความคิด 3 ก้อนค่อย ๆ จางหายตามเช็กลิสต์
+      const b1 = state === 'asleep' || hiddenBubbles >= 1 ? 0 : state === 'drowsy' ? 0.65 : 1;
+      const b2 = state === 'asleep' || hiddenBubbles >= 2 ? 0 : state === 'drowsy' ? 0.5 : 1;
+      const b3 = state === 'asleep' || hiddenBubbles >= 3 ? 0 : 1;
+
+      return `
+      <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ตัวการ์ตูนผู้หญิงทรงผมยาวนอนใต้ผ้าห่ม">
+        <defs>
+          <radialGradient id="skyGlow-${uid}" cx="50%" cy="38%" r="68%">
+            <stop offset="0%" stop-color="#2e2a6f" stop-opacity="0.62" />
+            <stop offset="100%" stop-color="#060b1c" stop-opacity="0.96" />
+          </radialGradient>
+          <linearGradient id="blanket-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6d4aff" />
+            <stop offset="100%" stop-color="#3730a3" />
+          </linearGradient>
+          <linearGradient id="skin-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffe8d4" />
+            <stop offset="100%" stop-color="#f9cdb1" />
+          </linearGradient>
+        </defs>
+
+        <rect width="400" height="300" fill="url(#skyGlow-${uid})" />
+
+        <!-- หน้าต่างมองเห็นพระจันทร์เสี้ยว -->
+        <rect x="22" y="22" width="76" height="84" rx="14" fill="#0b1433" stroke="#89b4ff" stroke-opacity="0.38" stroke-width="2" />
+        <circle cx="60" cy="56" r="16" fill="#ffd97d" />
+        <circle cx="68" cy="51" r="14" fill="#0b1433" />
+        <circle cx="42" cy="82" r="2" fill="#e0f2fe" />
+        <circle cx="80" cy="38" r="1.5" fill="#ffd97d" />
+        <circle cx="82" cy="86" r="1.8" fill="#b89cff" />
+
+        <!-- หมอนนุ่ม ๆ -->
+        <rect x="88" y="138" width="224" height="84" rx="36" fill="#f1f5f9" />
+        <rect x="88" y="176" width="224" height="46" rx="22" fill="#cbd5e1" opacity="0.55" />
+
+        <!-- ทรงผมยาวด้านหลัง -->
+        <path d="M124 168 C114 214, 130 242, 152 250 L248 250 C270 242, 286 214, 276 168 C272 114, 128 114, 124 168 Z" fill="#231942" />
+        <path d="M138 190 Q124 218 144 238" fill="none" stroke="#3c2f68" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+        <path d="M262 190 Q276 218 256 238" fill="none" stroke="#3c2f68" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+
+        <!-- ใบหน้า -->
+        <circle cx="200" cy="172" r="46" fill="url(#skin-${uid})" />
+
+        <!-- หน้าม้า + กิ๊บดาวสีทอง -->
+        <path d="M152 164 C156 124, 244 124, 248 164 C236 146, 224 156, 212 142 C198 158, 184 148, 172 158 C162 152, 156 156, 152 164 Z" fill="#231942" />
+        <g transform="translate(230, 144) rotate(14)">
+          <text x="0" y="6" font-size="19" fill="#ffd97d" text-anchor="middle">✦</text>
+        </g>
+
+        <!-- รอยคล้ำใต้ตาเบา ๆ (หายไปตอนหลับปุ๋ย) -->
+        <g opacity="${bagOpacity}">
+          <ellipse cx="182" cy="180" rx="10" ry="4" fill="#b89cff" opacity="0.38" />
+          <ellipse cx="218" cy="180" rx="10" ry="4" fill="#b89cff" opacity="0.38" />
+        </g>
+
+        <!-- แก้มชมพู -->
+        <ellipse cx="166" cy="186" rx="8.5" ry="4.5" fill="#fda4af" opacity="0.5" />
+        <ellipse cx="234" cy="186" rx="8.5" ry="4.5" fill="#fda4af" opacity="0.5" />
+
+        ${eyesMarkup}
+        ${mouthMarkup}
+
+        <!-- ปกชุดนอน -->
+        <path d="M174 214 Q200 226 226 214 L232 228 L168 228 Z" fill="#e0e7ff" opacity="0.92" />
+
+        <!-- ผ้าห่มสีม่วงลาเวนเดอร์ -->
+        <g class="${state === 'asleep' ? 'blanket-asleep' : ''}">
+          <path d="M36 296 Q60 212 145 212 L255 212 Q340 212 364 296 Z" fill="url(#blanket-${uid})" stroke="#b89cff" stroke-opacity="0.5" stroke-width="2" />
+          <text x="118" y="258" fill="#ffd97d" font-size="18" opacity="0.88">✦</text>
+          <text x="192" y="246" fill="#fff4cc" font-size="13" opacity="0.72">✧</text>
+          <text x="266" y="262" fill="#ffd97d" font-size="19" opacity="0.85">✦</text>
+          <text x="160" y="280" fill="#e0e7ff" font-size="12" opacity="0.62">✦</text>
+          <text x="228" y="280" fill="#ffd97d" font-size="13" opacity="0.65">✧</text>
+        </g>
+
+        <!-- ฟองความคิด 3 ก้อน -->
+        <g class="bubble-1" style="transition: opacity 0.45s ease; opacity: ${b1};">
+          <rect x="114" y="22" width="114" height="32" rx="16" fill="#1e293b" fill-opacity="0.94" stroke="#fda4af" stroke-width="1.6" />
+          <text x="171" y="42.5" text-anchor="middle" fill="#ffe4e6" font-size="11.5" font-family="IBM Plex Sans Thai">อดีตที่พลาดไป</text>
+        </g>
+        <g class="bubble-2" style="transition: opacity 0.45s ease; opacity: ${b2};">
+          <rect x="252" y="48" width="116" height="32" rx="16" fill="#1e293b" fill-opacity="0.94" stroke="#ffd97d" stroke-width="1.6" />
+          <text x="310" y="68.5" text-anchor="middle" fill="#fff4cc" font-size="11.5" font-family="IBM Plex Sans Thai">เรื่องปัจจุบัน</text>
+        </g>
+        <g class="bubble-3" style="transition: opacity 0.45s ease; opacity: ${b3};">
+          <rect x="262" y="100" width="110" height="32" rx="16" fill="#1e293b" fill-opacity="0.94" stroke="#b89cff" stroke-width="1.6" />
+          <text x="317" y="120.5" text-anchor="middle" fill="#ede9fe" font-size="11.5" font-family="IBM Plex Sans Thai">อนาคตล่ะ?</text>
+        </g>
+
+        ${zzzMarkup}
+      </svg>`;
+    }
+
+    function renderCharacters() {
+      const hiddenCount = checkedSolutions.size;
+      document.getElementById('heroSvgBox').innerHTML = createFemaleCharacterSVG('hero', sleepState, hiddenCount);
+      document.getElementById('miniSvgBox').innerHTML = createFemaleCharacterSVG('mini', sleepState, hiddenCount);
+
+      const badge = document.getElementById('heroStateBadge');
+      if (sleepState === 'awake') {
+        badge.textContent = 'ตาสว่าง 100%';
+        badge.className = 'rounded-full border border-rose-300/40 bg-rose-400/20 px-3 py-1 text-xs font-semibold text-rose-100';
+      } else if (sleepState === 'drowsy') {
+        badge.textContent = 'เริ่มง่วงแล้ว';
+        badge.className = 'rounded-full border border-amber-200/40 bg-amber-300/20 px-3 py-1 text-xs font-semibold text-cream';
+      } else {
+        badge.textContent = 'หลับปุ๋ย Zzz';
+        badge.className = 'rounded-full border border-emerald-300/40 bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-100';
+      }
+
+      document.querySelectorAll('.sleep-state-btn').forEach((btn) => {
+        const active = btn.dataset.sleepBtn === sleepState;
+        btn.className = `sleep-state-btn rounded-full px-4 py-1.5 text-xs font-medium transition ${
+          active
+            ? 'bg-gradient-to-r from-lavender to-starlight text-night-950 font-semibold shadow'
+            : 'border border-white/15 bg-white/5 text-indigo-100 hover:border-amber-200/45'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.sleep-state-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sleepState = btn.dataset.sleepBtn;
+        renderCharacters();
+      });
+    });
+
+    /* =====================================================================
+       CHART.JS DOUGHNUT CHART
+    ===================================================================== */
+    function initCauseChart() {
+      const ctx = document.getElementById('causeChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: MY_DATA.causes.map((c) => c.label),
+          datasets: [
+            {
+              data: MY_DATA.causes.map((c) => c.value),
+              backgroundColor: MY_DATA.causes.map((c) => c.color),
+              borderColor: '#0d1736',
+              borderWidth: 3,
+              hoverOffset: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: (item) => ` ${item.label}: ${item.raw}%` },
+            },
+          },
+        },
+      });
+
+      document.getElementById('causeLegend').innerHTML = MY_DATA.causes
+        .map(
+          (c) => `
+          <li class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+            <span class="flex items-center gap-2">
+              <i class="h-3 w-3 rounded-full shrink-0" style="background:${c.color}"></i>
+              <span>${c.label}</span>
+            </span>
+            <strong class="text-white">${c.value}%</strong>
+          </li>`
+        )
+        .join('');
+    }
+
+    /* =====================================================================
+       ACT 2: SELF-CHECK (WITH FREQUENCY PILLS)
+    ===================================================================== */
+    let symptomFreq = {};
+    MY_DATA.symptoms.forEach((s) => { symptomFreq[s.id] = s.defaultFreq; });
+    const FREQ_LABELS = ['ไม่ค่อย', 'บางคืน', 'บ่อยมาก'];
+
+    function renderSelfCheck() {
+      const container = document.getElementById('selfCheckList');
+      container.innerHTML = '';
+
+      let totalScore = 0;
+      const maxScore = MY_DATA.symptoms.length * 2;
+
+      MY_DATA.symptoms.forEach((sym) => {
+        const freq = symptomFreq[sym.id];
+        totalScore += freq;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 space-y-2.5 transition ${
+          freq === 2
+            ? 'border-rose-300/45 bg-rose-400/12'
+            : freq === 1
+            ? 'border-amber-200/35 bg-amber-300/10'
+            : 'border-white/10 bg-white/5'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" ${freq > 0 ? 'checked' : ''} class="mt-0.5 h-4 w-4 accent-rose-300 cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm text-indigo-100 leading-snug">${sym.text}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pl-6">
+            ${FREQ_LABELS.map(
+              (lbl, idx) => `
+              <button
+                type="button"
+                data-freq="${idx}"
+                class="rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
+                  freq === idx
+                    ? idx === 2
+                      ? 'bg-rose-300 text-night-950 font-semibold'
+                      : idx === 1
+                      ? 'bg-starlight text-night-950 font-semibold'
+                      : 'bg-emerald-300 text-night-950 font-semibold'
+                    : 'border border-white/15 bg-night-950/60 text-indigo-200 hover:border-white/35'
+                }"
+              >
+                ${lbl}
+              </button>`
+            ).join('')}
+          </div>`;
+
+        card.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+          symptomFreq[sym.id] = e.target.checked ? 2 : 0;
+          renderSelfCheck();
+        });
+        card.querySelectorAll('button[data-freq]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            symptomFreq[sym.id] = Number(btn.dataset.freq);
+            renderSelfCheck();
+          });
+        });
+
+        container.appendChild(card);
+      });
+
+      const pct = Math.round((totalScore / maxScore) * 100);
+      document.getElementById('riskScoreText').textContent = `${totalScore} / ${maxScore}`;
+      document.getElementById('riskBar').style.width = `${pct}%`;
+
+      const msgEl = document.getElementById('riskMessage');
+      const badgeEl = document.getElementById('riskBadge');
+      if (totalScore >= 9) {
+        msgEl.textContent = 'เริ่มกระทบชีวิตประจำวันชัดเจน ควรปรับพฤติกรรมอย่างจริงจังค่ะ';
+        msgEl.className = 'text-base sm:text-lg font-semibold text-rose-200 mt-0.5';
+        badgeEl.textContent = 'ความเสี่ยงสูง';
+        badgeEl.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold bg-rose-400/20 text-rose-100 border border-rose-300/40';
+      } else if (totalScore >= 5) {
+        msgEl.textContent = 'อยู่ในระดับปานกลาง ควรติดตามและเริ่มจัดเวลานอนค่ะ';
+        msgEl.className = 'text-base sm:text-lg font-semibold text-starlight mt-0.5';
+        badgeEl.textContent = 'ความเสี่ยงปานกลาง';
+        badgeEl.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold bg-amber-300/20 text-cream border border-amber-200/40';
+      } else {
+        msgEl.textContent = 'อยู่ในระดับต่ำ รักษาวินัยการนอนดี ๆ ต่อไปนะคะ';
+        msgEl.className = 'text-base sm:text-lg font-semibold text-emerald-200 mt-0.5';
+        badgeEl.textContent = 'ความเสี่ยงต่ำ';
+        badgeEl.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold bg-emerald-400/20 text-emerald-100 border border-emerald-300/40';
+      }
+    }
+
+    document.getElementById('resetSelfCheckBtn').addEventListener('click', () => {
+      MY_DATA.symptoms.forEach((s) => { symptomFreq[s.id] = s.defaultFreq; });
+      renderSelfCheck();
+      showToast('รีเซ็ตเป็นอาการจริงของฉันแล้วค่ะ ✦');
+    });
+
+    /* =====================================================================
+       ACT 4: 4-STEP SLEEP HYGIENE CHECKLIST
+    ===================================================================== */
+    function renderSolutions() {
+      const container = document.getElementById('solutionChecklist');
+      container.innerHTML = '';
+
+      MY_DATA.solutions.forEach((sol, idx) => {
+        const checked = checkedSolutions.has(sol.id);
+        const label = document.createElement('label');
+        label.className = `glass-card cursor-pointer rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 transition ${
+          checked ? 'border-emerald-300/50 bg-emerald-400/15' : 'hover:border-lavender/45'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-1 h-5 w-5 accent-amber-300 rounded cursor-pointer shrink-0" />
+          <div class="space-y-1">
+            <div class="text-base font-semibold ${checked ? 'text-emerald-200' : 'text-white'}">
+              ${idx + 1}. ${sol.title}
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed text-indigo-100/85">${sol.desc}</p>
+          </div>`;
+
+        label.querySelector('input').addEventListener('change', (e) => {
+          if (e.target.checked) checkedSolutions.add(sol.id);
+          else checkedSolutions.delete(sol.id);
+
+          const count = checkedSolutions.size;
+          if (count === 0) sleepState = 'awake';
+          else if (count < 4) sleepState = 'drowsy';
+          else sleepState = 'asleep';
+
+          renderSolutions();
+          renderCharacters();
+
+          if (count === 4) {
+            const box = document.getElementById('miniSvgBox').getBoundingClientRect();
+            sparkleAt(box.left + box.width / 2, box.top + box.height / 2, 14);
+            showToast('หลับปุ๋ยแล้ว ฝันดีนะคะคืนนี้ ✦');
+          }
+        });
+        container.appendChild(label);
+      });
+
+      const count = checkedSolutions.size;
+      document.getElementById('sleepProgressBar').style.width = `${(count / 4) * 100}%`;
+      const stateText = count === 0 ? 'ตาสว่าง' : count < 4 ? 'เริ่มง่วง' : 'หลับปุ๋ย Zzz';
+      document.getElementById('sleepProgressLabel').textContent = `สำเร็จ ${count} / 4 ข้อ • ${stateText}`;
+      document.getElementById('asleepBanner').classList.toggle('hidden', count !== 4);
+    }
+
+    document.getElementById('toggleAllSolutionsBtn').addEventListener('click', () => {
+      if (checkedSolutions.size === 4) {
+        checkedSolutions.clear();
+        sleepState = 'awake';
+      } else {
+        MY_DATA.solutions.forEach((s) => checkedSolutions.add(s.id));
+        sleepState = 'asleep';
+        showToast('หลับปุ๋ยแล้ว ฝันดีนะคะคืนนี้ ✦');
+      }
+      renderSolutions();
+      renderCharacters();
+    });
+
+    /* =====================================================================
+       กล่อง "ฝากความคิดไว้กับดาว" (BRAIN DUMP WISHING BOX)
+    ===================================================================== */
+    let wishes = [];
+    try {
+      wishes = JSON.parse(localStorage.getItem(KEYS.wishes) || '[]');
+      if (!Array.isArray(wishes)) wishes = [];
+    } catch (e) { wishes = []; }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+    }
+
+    function renderWishes() {
+      document.getElementById('wishCount').textContent = wishes.length;
+      document.getElementById('wishTags').innerHTML = wishes
+        .map((w) => `<span class="rounded-full border border-amber-200/35 bg-amber-300/12 px-2.5 py-1 text-cream">✦ ${escapeHtml(w)}</span>`)
+        .join('');
+    }
+
+    document.querySelectorAll('.wish-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('wishInput').value = chip.dataset.wish;
+        document.getElementById('wishInput').focus();
+      });
+    });
+
+    document.getElementById('wishForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('wishInput');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('ลองพิมพ์เรื่องที่อยากปล่อยวางก่อนนะคะ');
+        return;
+      }
+
+      const flyer = document.createElement('div');
+      flyer.className = 'wish-flight rounded-full border border-amber-200/75 bg-amber-200/25 px-4 py-2 text-sm text-cream backdrop-blur-md shadow-[0_0_24px_rgba(255,217,125,0.8)]';
+      flyer.textContent = `✦ ${text}`;
+      document.body.appendChild(flyer);
+      setTimeout(() => {
+        flyer.remove();
+        addWishStar();
+      }, 1480);
+
+      wishes.unshift(text);
+      try { localStorage.setItem(KEYS.wishes, JSON.stringify(wishes.slice(0, 25))); } catch (err) {}
+      renderWishes();
+      input.value = '';
+      showToast('ฝากความคิดขึ้นไปเป็นดาวดวงใหม่แล้วค่ะ ✦');
+    });
+
+    document.getElementById('clearWishesBtn').addEventListener('click', () => {
+      wishes = [];
+      try { localStorage.removeItem(KEYS.wishes); } catch (err) {}
+      renderWishes();
+      showToast('ล้างรายการดาวเรียบร้อยแล้วค่ะ');
+    });
+
+    /* =====================================================================
+       ตารางบันทึกการนอน 7 วัน (SLEEP DIARY)
+    ===================================================================== */
+    const DEFAULT_DIARY = Array.from({ length: 7 }, (_, i) => ({
+      day: i + 1,
+      bedtime: '',
+      minutes: '',
+      caffeine: 'ไม่ดื่ม',
+      score: '',
+    }));
+
+    let diaryRows = DEFAULT_DIARY;
+    try {
+      const savedDiary = JSON.parse(localStorage.getItem(KEYS.diary) || 'null');
+      if (Array.isArray(savedDiary) && savedDiary.length === 7) diaryRows = savedDiary;
+    } catch (e) {}
+
+    function saveDiary() {
+      try { localStorage.setItem(KEYS.diary, JSON.stringify(diaryRows)); } catch (e) {}
+    }
+
+    function renderDiary() {
+      const tbody = document.getElementById('diaryBody');
+      tbody.innerHTML = diaryRows
+        .map(
+          (row, idx) => `
+          <tr>
+            <td class="py-2 pr-3 font-medium text-starlight whitespace-nowrap">วันที่ ${row.day}</td>
+            <td class="py-2 px-2">
+              <input
+                type="time"
+                data-diary-idx="${idx}"
+                data-field="bedtime"
+                value="${escapeHtml(row.bedtime)}"
+                class="w-full min-w-[100px] rounded-lg border border-white/15 bg-night-950/75 px-2.5 py-1.5 text-xs text-white focus:border-lavender focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-2">
+              <input
+                type="number"
+                min="0"
+                max="600"
+                placeholder="เช่น 45"
+                data-diary-idx="${idx}"
+                data-field="minutes"
+                value="${escapeHtml(row.minutes)}"
+                class="w-full min-w-[85px] rounded-lg border border-white/15 bg-night-950/75 px-2.5 py-1.5 text-xs text-white placeholder:text-indigo-200/35 focus:border-lavender focus:outline-none"
+              />
+            </td>
+            <td class="py-2 px-2">
+              <select
+                data-diary-idx="${idx}"
+                data-field="caffeine"
+                class="w-full min-w-[100px] rounded-lg border border-white/15 bg-night-950/75 px-2 py-1.5 text-xs text-white focus:border-lavender focus:outline-none"
+              >
+                <option value="ไม่ดื่ม" ${row.caffeine === 'ไม่ดื่ม' ? 'selected' : ''}>ไม่ดื่ม</option>
+                <option value="ดื่มช่วงเช้า" ${row.caffeine === 'ดื่มช่วงเช้า' ? 'selected' : ''}>ดื่มช่วงเช้า</option>
+                <option value="ดื่มช่วงบ่าย/เย็น" ${row.caffeine === 'ดื่มช่วงบ่าย/เย็น' ? 'selected' : ''}>ดื่มช่วงบ่าย/เย็น</option>
+              </select>
+            </td>
+            <td class="py-2 pl-2">
+              <input
+                type="number"
+                min="1"
+                max="10"
+                placeholder="1–10"
+                data-diary-idx="${idx}"
+                data-field="score"
+                value="${escapeHtml(row.score)}"
+                class="w-full min-w-[72px] rounded-lg border border-white/15 bg-night-950/75 px-2.5 py-1.5 text-xs text-white placeholder:text-indigo-200/35 focus:border-lavender focus:outline-none"
+              />
+            </td>
+          </tr>`
+        )
+        .join('');
+
+      tbody.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.diaryIdx);
+          const field = e.target.dataset.field;
+          diaryRows[idx][field] = e.target.value;
+          saveDiary();
+        });
+      });
+    }
+
+    document.getElementById('clearDiaryBtn').addEventListener('click', () => {
+      diaryRows = DEFAULT_DIARY.map((r) => ({ ...r }));
+      saveDiary();
+      renderDiary();
+      showToast('ล้างตารางบันทึก 7 วันแล้วค่ะ');
+    });
+
+    /* =====================================================================
+       พระจันทร์หายใจ 4-7-8 MODAL
+    ===================================================================== */
+    const breathModal = document.getElementById('breathModal');
+    const breathCircle = document.getElementById('breathMoonCircle');
+    const breathPhaseText = document.getElementById('breathPhaseText');
+    const breathCycleCount = document.getElementById('breathCycleCount');
+    const breathStartPauseBtn = document.getElementById('breathStartPauseBtn');
+
+    let breathRunning = false;
+    let breathTimer = null;
+    let breathPhaseIdx = 0;
+    let breathRemain = 4;
+    let breathCycles = 0;
+
+    const PHASES = [
+      { label: 'หายใจเข้า 4 วิ', secs: 4, scale: 1.55, glow: '0 0 56px rgba(255, 217, 125, 0.9)' },
+      { label: 'กลั้นไว้ 7 วิ', secs: 7, scale: 1.55, glow: '0 0 60px rgba(184, 156, 255, 0.9)' },
+      { label: 'ผ่อนออกช้า ๆ 8 วิ', secs: 8, scale: 0.9, glow: '0 0 22px rgba(255, 217, 125, 0.45)' },
+    ];
+
+    function stepBreath(isPhaseStart) {
+      if (!breathRunning) return;
+      const p = PHASES[breathPhaseIdx];
+      if (isPhaseStart) {
+        breathRemain = p.secs;
+        breathPhaseText.textContent = p.label;
+        breathCircle.style.transition = `transform ${p.secs}s ease-in-out, box-shadow 0.8s ease`;
+        breathCircle.style.transform = `scale(${p.scale})`;
+        breathCircle.style.boxShadow = p.glow;
+      }
+      breathCircle.textContent = breathRemain;
+      breathTimer = setTimeout(() => {
+        if (!breathRunning) return;
+        breathRemain -= 1;
+        if (breathRemain > 0) {
+          stepBreath(false);
+        } else {
+          breathPhaseIdx = (breathPhaseIdx + 1) % PHASES.length;
+          if (breathPhaseIdx === 0) {
+            breathCycles += 1;
+            breathCycleCount.textContent = breathCycles;
+          }
+          stepBreath(true);
+        }
+      }, 1000);
+    }
+
+    function openBreathModal() {
+      breathModal.classList.remove('hidden');
+    }
+    function closeBreathModal() {
+      breathModal.classList.add('hidden');
+    }
+
+    document.getElementById('moonFab').addEventListener('click', openBreathModal);
+    document.getElementById('heroBreathBtn').addEventListener('click', openBreathModal);
+    document.getElementById('closeBreathModalBtn').addEventListener('click', closeBreathModal);
+    breathModal.addEventListener('click', (e) => {
+      if (e.target === breathModal) closeBreathModal();
+    });
+
+    breathStartPauseBtn.addEventListener('click', () => {
+      breathRunning = !breathRunning;
+      if (breathRunning) {
+        breathStartPauseBtn.textContent = 'พักชั่วคราว';
+        stepBreath(true);
+      } else {
+        clearTimeout(breathTimer);
+        breathStartPauseBtn.textContent = 'เริ่มต่อ';
+      }
+    });
+
+    document.getElementById('breathResetBtn').addEventListener('click', () => {
+      breathRunning = false;
+      clearTimeout(breathTimer);
+      breathPhaseIdx = 0;
+      breathRemain = 4;
+      breathCycles = 0;
+      breathCycleCount.textContent = '0';
+      breathStartPauseBtn.textContent = 'เริ่มฝึกหายใจ';
+      breathCircle.style.transition = 'transform 0.45s ease, box-shadow 0.45s ease';
+      breathCircle.style.transform = 'scale(1)';
+      breathCircle.textContent = 'พร้อม';
+      breathPhaseText.textContent = 'กดปุ่มเริ่มเพื่อฝึกหายใจ';
+    });
+
+    /* =====================================================================
+       โหมดปิดไฟนอน & บันทึก PDF
+    ===================================================================== */
+    const warmBtn = document.getElementById('warmModeBtn');
+    function applyWarmMode(on) {
+      document.body.classList.toggle('warm-mode', on);
+      warmBtn.setAttribute('aria-pressed', String(on));
+      document.getElementById('warmIcon').textContent = on ? '☀️' : '🌙';
+      document.getElementById('warmLabel').textContent = on ? 'ปิดโหมดอุ่น' : 'โหมดปิดไฟนอน';
+      try { localStorage.setItem(KEYS.warmMode, on ? '1' : '0'); } catch (e) {}
+    }
+
+    warmBtn.addEventListener('click', () => {
+      applyWarmMode(!document.body.classList.contains('warm-mode'));
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    /* =====================================================================
+       INITIALIZE
+    ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeStarCanvas();
+      requestAnimationFrame(animateStars);
+      renderNickname();
+      renderCharacters();
+      initCauseChart();
+      renderSelfCheck();
+      renderSolutions();
+      renderWishes();
+      renderDiary();
+
+      try {
+        if (localStorage.getItem(KEYS.warmMode) === '1') applyWarmMode(true);
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
